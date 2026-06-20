@@ -1,0 +1,17 @@
+kernel/trap.c:67
+
+value is 0x7
+represents syscall 7 which is exec
+
+$sstatus is 0x200000022
+bit 8 spp is 0 so previous mode is user
+
+instruction is lw
+0x8000204a
+register is s2
+
+scause suggests pagefault error
+which makes sense because no syscall is mapped to the number 0
+
+initcode is being run
+pid is 1

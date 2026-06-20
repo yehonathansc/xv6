@@ -121,8 +121,8 @@ allocproc(void)
   }
   return 0;
 
-found:
-  p->pid = allocpid();
+  found:
+    p->pid = allocpid();
   p->state = USED;
 
   // Allocate a trapframe page.
@@ -147,6 +147,20 @@ found:
   p->context.sp = p->kstack + PGSIZE;
 
   return p;
+}
+
+int
+count_used_procs(void) {
+  struct proc *p;
+  int count = 0;
+  for(p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+    if(p->state != UNUSED) {
+      count++;
+    }
+    release(&p->lock);
+  }
+  return count;
 }
 
 // free a proc structure and the data hanging from it,
@@ -248,6 +262,7 @@ userinit(void)
 
   safestrcpy(p->name, "initcode", sizeof(p->name));
   p->cwd = namei("/");
+  p->trace_mask = 0;
 
   p->state = RUNNABLE;
 
@@ -307,6 +322,7 @@ fork(void)
     if(p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
   np->cwd = idup(p->cwd);
+  np->trace_mask = p->trace_mask;
 
   safestrcpy(np->name, p->name, sizeof(p->name));
 
