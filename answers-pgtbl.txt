@@ -1,0 +1,7 @@
+page 0 is program text
+
+page 2 is guard page
+
+user can read and write since bits 2, 3 and 5 are turned on (not 0 indexed)
+
+USYSCALL the struct we added to save time

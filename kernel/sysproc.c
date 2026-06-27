@@ -75,7 +75,24 @@ int
 sys_pgaccess(void)
 {
   // lab pgtbl: your code here.
-  return 0;
+  int num;
+  uint64 va, ret_addr;
+  argaddr(0, &va);
+  argint(1, &num);
+  argaddr(2, &ret_addr);
+  if (num <= 0 || num > PGSIZE*sizeof(uint64)) return -1;
+  char * buf = kalloc();
+  for (int i = 0; i < PGSIZE; i++) ((uint64*)buf)[i] = 0;
+  for (int i = 0; i < num; i++) {
+    pte_t *pte = walk(myproc()->pagetable, va+PGSIZE*i, 0);
+    if (pte && *pte & (uint64)PTE_A && *pte & (uint64)PTE_V) {
+      buf[i/8] = buf[i/8] | (1 << (i%8));
+    }
+    if (pte && *pte & (uint64)PTE_V) *pte = *pte & ~(uint64)PTE_A;
+  }
+  num = copyout(myproc()->pagetable, ret_addr, buf, (num+sizeof(char)-1)/sizeof(char));
+  kfree(buf);
+  return num;
 }
 #endif
 

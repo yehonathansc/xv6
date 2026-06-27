@@ -70,6 +70,31 @@ kvminithart()
   sfence_vma();
 }
 
+
+void
+vmprint_helper(pagetable_t pte_to_check, int offset) {
+  // there are 2^9 = 512 PTEs in a page table.
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pte_to_check[i];
+    if (pte & PTE_V) {
+      for (int j = 0; offset+1 > j; j++) printf(" ..");
+      printf("%d: pte %p pa %p\n", i, (void*)pte, (void*)PTE2PA(pte)); //extract pte info use %p
+    }
+    if((pte & PTE_V) && (pte & (PTE_R|PTE_W|PTE_X)) == 0){
+      // this PTE points to a lower-level page table.
+      uint64 child = PTE2PA(pte);
+      vmprint_helper((pagetable_t) child, offset+1);
+    }
+  }
+}
+
+void
+vmprint(pagetable_t pt) {
+  // there are 2^9 = 512 PTEs in a page table.
+  printf("page table %p\n", (void*)pt); //extract main pt info use %p
+  vmprint_helper(pt, 0);
+}
+
 // Return the address of the PTE in page table pagetable
 // that corresponds to virtual address va.  If alloc!=0,
 // create any required page-table pages.

@@ -18,6 +18,9 @@ SECTIONS
     . = ALIGN(0x1000);
   }
 
+  /* FORCE A CLEAN BREAK ON A PAGE BOUNDARY HERE */
+    . = ALIGN(0x4000);
+
   .data : {
     . = ALIGN(16);
     *(.sdata .sdata.*) /* do not need to distinguish this from .data */
