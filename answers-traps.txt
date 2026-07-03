@@ -1,0 +1,14 @@
+a0, a1, a2 (further ax may as well but unused in call.c)
+
+26 no explicit call compiler simplifies expression
+
+addr is 630 in hex 1584=1536+48
+(48 is 34-4 in hex)
+
+the next instruction it is the return address
+
+because of little endian the 00 byte is at the end
+He110 World
+for the same output in big endian 0x726c6400 should be used no further changes neccessary
+
+random garbage which happens to be in a1

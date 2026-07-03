@@ -51,6 +51,7 @@ sys_sbrk(void)
 uint64
 sys_sleep(void)
 {
+  backtrace();
   int n;
   uint ticks0;
 
@@ -90,4 +91,40 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_sigalarm(void)
+{
+  int n;
+  argint(0, &n);
+  uint ticks_per_call = (uint) n;
+  uint64 handler_addr;
+  argaddr(1, &handler_addr);
+  uint64 handler = handler_addr;
+  if (ticks_per_call == 0 && handler_addr == 0) {
+    if (myproc()->alarm_config != 0) kfree(myproc()->alarm_config);
+    myproc()->alarm_config = 0; // remove configuration if (0,0) as args
+  } else {
+    struct alarm_config * alarm_config = kalloc();
+    alarm_config->handler = handler;
+    alarm_config->ticks = ticks_per_call;
+    alarm_config->ticks_at_last_alarm = sys_uptime();
+    alarm_config->saved_trapframe = 0;
+    myproc()->alarm_config = alarm_config;
+  }
+  return 0;
+}
+
+uint64
+sys_sigreturn(void)
+{
+  struct proc * p = myproc();
+  if (p->alarm_config != 0 && p->alarm_config->saved_trapframe != 0) {
+    * p->trapframe = * p->alarm_config->saved_trapframe;
+    kfree(p->alarm_config->saved_trapframe);
+    p->alarm_config->saved_trapframe = 0;
+    return p->trapframe->a0;
+  }
+  return 0;
 }

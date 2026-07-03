@@ -77,9 +77,19 @@ usertrap(void)
     exit(-1);
 
   // give up the CPU if this is a timer interrupt.
-  if(which_dev == 2)
-    yield();
-
+  if(which_dev == 2) {
+    if (p->alarm_config != 0 && p->alarm_config->saved_trapframe == 0) {
+      acquire(&tickslock);
+      uint ticks_local = ticks;
+      release(&tickslock);
+      if (ticks_local - p->alarm_config->ticks_at_last_alarm >= p->alarm_config->ticks) {
+        p->alarm_config->ticks_at_last_alarm = ticks_local;
+        p->alarm_config->saved_trapframe = kalloc();
+        *p->alarm_config->saved_trapframe = *p->trapframe; // copy trapframe
+        p->trapframe->epc = p->alarm_config->handler; // jump to handler location NOT WORKING FIX
+      } else yield();
+    } else yield();
+  }
   usertrapret();
 }
 

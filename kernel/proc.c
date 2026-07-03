@@ -146,6 +146,8 @@ found:
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
 
+  p->alarm_config = 0;
+
   return p;
 }
 
@@ -155,6 +157,11 @@ found:
 static void
 freeproc(struct proc *p)
 {
+  if (p->alarm_config != 0) {
+    if (p->alarm_config->saved_trapframe != 0) kfree(p->alarm_config->saved_trapframe);
+    kfree(p->alarm_config);
+  }
+  p->alarm_config = 0;
   if(p->trapframe)
     kfree((void*)p->trapframe);
   p->trapframe = 0;
