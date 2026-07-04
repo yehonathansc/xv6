@@ -1,0 +1,4 @@
+if 2 threads insert keys at the same time to the same bucket one might swap the head to it's new correct value.
+then the other might swap the head again. this time overriding the head instead of setting it as next,
+this happens because it determined the next node before it was changed.
+
